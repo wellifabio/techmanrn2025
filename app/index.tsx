@@ -1,5 +1,6 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button, Image, Modal, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
 const styles = StyleSheet.create({
@@ -68,6 +69,22 @@ export default function Index() {
   const [modalVisible, setModalVisible] = useState(false);
   const [modalMessage, setModalMessage] = useState("");
 
+  useEffect(() => {
+    AsyncStorage.getItem('perfil')
+      .then((perf) => {
+        if (perf != null) {
+          const perfil = isNaN(Number(perf)) ? perf : Number(perf);
+          if (perfil == 2) {
+            router.replace('/screens/admin');
+          } else
+            router.replace('/screens');
+        } else {
+          console.log('perfil não encontrado');
+        }
+      })
+      .catch(err => console.error('error reading perfil from storage', err));
+  }, []);
+
   function press(val: String) {
     if (val == 'C') {
       setSenha("");
@@ -77,7 +94,7 @@ export default function Index() {
       setAsteriscos(asteriscos + '*');
     }
   }
-  
+
   function login() {
     const options = {
       method: 'POST',
@@ -89,9 +106,10 @@ export default function Index() {
       .then(response => response.json())
       .then(response => {
         if (response != 'Senha incorreta') {
-          if (response.perfil == 2)
+          AsyncStorage.setItem('perfil', String(response.perfil)).catch(err => console.error(err));
+          if (response.perfil == 2) {
             router.replace('/screens/admin');
-          else
+          } else
             router.replace('/screens');
         } else {
           setModalMessage(response);
@@ -99,6 +117,7 @@ export default function Index() {
         }
       })
   }
+
   return (
     <View
       style={styles.conteiner}

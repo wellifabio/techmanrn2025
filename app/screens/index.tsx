@@ -1,3 +1,4 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { Button, FlatList, Image, Modal, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
@@ -92,13 +93,27 @@ export default function Index() {
   const [modalVisible, setModalVisible] = useState(false);
   const [comentarios, setComentarios] = useState(null);
   const [comentario, setComentario] = useState("");
+  const [perfil, setPerfil] = useState(0);
 
   useEffect(() => {
+    AsyncStorage.getItem('perfil')
+      .then((perf) => {
+        if (perf != null) {
+          setPerfil(isNaN(Number(perf)) ? 0 : Number(perf));
+        } else {
+          router.replace('/');
+        }
+      })
+      .catch(err => console.error('error reading perfil from storage', err));
+    loadEquipamentos();
+  }, []);
+
+  function loadEquipamentos() {
     fetch(url + "equipamento")
       .then(response => response.json())
       .then(response => setEquipamentos(response))
       .catch(err => console.error(err));
-  }, []);
+  }
 
   function exibirComentario(equip: number) {
     setEquipamento(equip);
@@ -115,8 +130,8 @@ export default function Index() {
     if (comentario.length > 0) {
       const options = {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'User-Agent': 'insomnia/11.6.0' },
-        body: `{"equipamento":${equipamento},"comentario":"${comentario}","perfil":1}`
+        headers: { 'Content-Type': 'application/json' },
+        body: `{"equipamento":${equipamento},"comentario":"${comentario}","perfil":${perfil}}`
       };
       fetch(url + 'comentario', options)
         .then(response => response.status)
@@ -128,10 +143,6 @@ export default function Index() {
         })
         .catch(err => console.error(err));
     }
-  }
-
-  function sair() {
-    router.replace('/');
   }
 
   return (
@@ -151,7 +162,6 @@ export default function Index() {
           </View>
         </View>)}
       />
-      <Button color="#35797d" title="Sair" onPress={() => sair()} />
       <Modal
         visible={modalVisible}
         transparent={true}

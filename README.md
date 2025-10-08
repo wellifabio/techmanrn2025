@@ -17,6 +17,8 @@ npm install
 ```
 4. Execute o aplicativo:
 ```bash
+npm start
+# ou 
 npm run web
 ```
 ## Funcionalidades
@@ -26,3 +28,7 @@ npm run web
 - Histórico de comentários
 ## Screenshots
 ![Screenshot](./assets/screenshot.png)
+
+## Dados de acesso
+- PERFIL COMUM com a senha: 111111
+- PERFIL ADMIN com a senha: 212121

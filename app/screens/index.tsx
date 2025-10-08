@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { Button, FlatList, Image, Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { Button, FlatList, Image, Modal, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
 const styles = StyleSheet.create({
   conteiner: {
@@ -73,14 +73,25 @@ const styles = StyleSheet.create({
   },
   modalClose: {
     marginTop: 8,
-  }
+  },
+  input: {
+    width: "80%",
+    borderColor: "#35797d",
+    borderWidth: 1,
+    padding: 10,
+    borderRadius: 5,
+    backgroundColor: "#fff",
+    color: "#35797d",
+  },
 });
 
 export default function Index() {
   const url = "https://techman-api-2025.vercel.app/"
   const [equipamentos, setEquipamentos] = useState(null);
+  const [equipamento, setEquipamento] = useState(0);
   const [modalVisible, setModalVisible] = useState(false);
   const [comentarios, setComentarios] = useState(null);
+  const [comentario, setComentario] = useState("");
 
   useEffect(() => {
     fetch(url + "equipamento")
@@ -89,14 +100,34 @@ export default function Index() {
       .catch(err => console.error(err));
   }, []);
 
-  function exibirComentario(equipamento: Number) {
-    fetch(url + "comentario/equipamento/" + equipamento)
+  function exibirComentario(equip: number) {
+    setEquipamento(equip);
+    fetch(url + "comentario/equipamento/" + equip)
       .then(response => response.json())
       .then(response => {
         setComentarios(response);
         setModalVisible(true);
       })
       .catch(err => console.error(err));
+  }
+
+  function enviarComentario() {
+    if (comentario.length > 0) {
+      const options = {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'User-Agent': 'insomnia/11.6.0' },
+        body: `{"equipamento":${equipamento},"comentario":"${comentario}","perfil":1}`
+      };
+      fetch(url + 'comentario', options)
+        .then(response => response.status)
+        .then(response => {
+          if (response == 201) {
+            setModalVisible(false);
+            setComentario("");
+          } else console.log(response);
+        })
+        .catch(err => console.error(err));
+    }
   }
 
   function sair() {
@@ -137,7 +168,13 @@ export default function Index() {
                 <Text style={styles.descricao}>Descricao: {item.comentario}</Text>
               </View>)}
             />
-            <Button color="#35797d" title="Novo comentario" onPress={() => { }} />
+            <TextInput
+              placeholder="Escreva um comentário"
+              style={styles.input}
+              value={comentario}
+              onChangeText={setComentario}
+            />
+            <Button color="#35797d" title="Enviar comentario" onPress={() => enviarComentario()} />
             <Pressable style={styles.modalClose} onPress={() => { setModalVisible(false) }}>
               <Text style={{ color: '#35797d', fontWeight: 'bold' }}>Fechar</Text>
             </Pressable>

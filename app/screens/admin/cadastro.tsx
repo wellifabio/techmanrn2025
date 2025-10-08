@@ -99,7 +99,7 @@ export default function Cadastro() {
     const options = {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: '{"equipamento":"Teclado","imagem":"Teclado_Microsoft.png","descricao":"Teclado mecânico Microsoft","ativo":1}'
+      body: `{"equipamento":"${equipamento}","imagem":"${imagem}","descricao":"${descricao}","ativo":${ativo}}`
     };
 
     fetch(url + 'equipamento', options)
@@ -141,7 +141,7 @@ export default function Cadastro() {
             color={ativo ? '#35797d' : undefined}
           />
         </View>
-        <Button color="#35797d" title="Enviar comentario" onPress={() => enviarFormulario()} />
+        <Button color="#35797d" title="Enviar" onPress={() => enviarFormulario()} />
       </View>
       <Modal
         visible={modalVisible}

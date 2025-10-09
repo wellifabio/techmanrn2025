@@ -2,7 +2,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Checkbox } from 'expo-checkbox';
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { Button, Modal, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Button, StyleSheet, Text, TextInput, View } from "react-native";
+import MessageModal from '../../components/MessageModal';
 
 const styles = StyleSheet.create({
   conteiner: {
@@ -38,10 +39,9 @@ const styles = StyleSheet.create({
   },
   input: {
     width: "100%",
-    borderColor: "#35797d",
-    borderWidth: 1,
+    borderBottomColor: "#35797d",
+    borderBottomWidth: 1,
     padding: 10,
-    borderRadius: 5,
     backgroundColor: "#fff",
     color: "#35797d",
   },
@@ -75,7 +75,7 @@ export default function Cadastro() {
   const [equipamento, setEquipamento] = useState("");
   const [imagem, setImagem] = useState("");
   const [descricao, setDescricao] = useState("");
-  const [ativo, setAtivo] = useState(false);
+  const [ativo, setAtivo] = useState(true);
   const [modalVisible, setModalVisible] = useState(false);
   const [modalMessage, setModalMessage] = useState("");
 
@@ -96,16 +96,36 @@ export default function Cadastro() {
   }, []);
 
   function enviarFormulario() {
-    const options = {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: `{"equipamento":"${equipamento}","imagem":"${imagem}","descricao":"${descricao}","ativo":${ativo}}`
-    };
+    if (equipamento.length > 0 && descricao.length > 0) {
+      const options = {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: `{"equipamento":"${equipamento}","imagem":"${imagem}","descricao":"${descricao}","ativo":${ativo ? 1 : 0}}`
+      };
 
-    fetch(url + 'equipamento', options)
-      .then(response => response.json())
-      .then(response => console.log(response))
-      .catch(err => console.error(err));
+      fetch(url + 'equipamento', options)
+        .then(response => response.status)
+        .then(response => {
+          if (response == 201) {
+            setEquipamento("");
+            setImagem("");
+            setDescricao("");
+            setModalMessage("Equipamento cadastrado");
+            setModalVisible(true);
+            router.replace('/screens/admin');
+          } else {
+            setModalMessage("Erro ao cadastrar equipamento");
+            setModalVisible(true);
+          }
+        })
+        .catch(err => {
+          setModalMessage(err);
+          setModalVisible(true);
+        });
+    } else {
+      setModalMessage("Preencha todos os campos obrigatórios");
+      setModalVisible(true);
+    }
   }
 
   return (
@@ -143,21 +163,11 @@ export default function Cadastro() {
         </View>
         <Button color="#35797d" title="Enviar" onPress={() => enviarFormulario()} />
       </View>
-      <Modal
+      <MessageModal
         visible={modalVisible}
-        transparent={true}
-        animationType="fade"
-        onRequestClose={() => setModalVisible(false)}
-      >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalBox}>
-            <Text style={styles.modalText}>{modalMessage}</Text>
-            <Pressable style={styles.modalClose} onPress={() => setModalVisible(false)}>
-              <Text style={{ color: '#35797d', fontWeight: 'bold' }}>Fechar</Text>
-            </Pressable>
-          </View>
-        </View>
-      </Modal>
+        message={modalMessage}
+        onClose={() => setModalVisible(false)}
+      />
     </View>
   );
 }

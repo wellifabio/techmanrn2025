@@ -1,7 +1,10 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useFocusEffect } from '@react-navigation/native';
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
-import { Button, FlatList, Image, Modal, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { useCallback, useEffect, useState } from "react";
+import { Button, FlatList, Image, StyleSheet, Text, View } from "react-native";
+import CommentsModal from '../../../app/components/CommentsModal';
+import ConfirmModal from '../../../app/components/ConfirmModal';
 
 const styles = StyleSheet.create({
   conteiner: {
@@ -97,6 +100,12 @@ export default function Admin() {
   const [idEquip, setIdEquip] = useState(0);
   const [perfil, setPerfil] = useState(0);
 
+  useFocusEffect(
+    useCallback(() => {
+      loadEquipamentos(); // sua função que faz fetch e atualiza estado
+    }, [])
+  );
+
   useEffect(() => {
     AsyncStorage.getItem('perfil')
       .then((perf) => {
@@ -183,51 +192,22 @@ export default function Admin() {
           </View>
         </View>)}
       />
-      <Modal
+      <CommentsModal
         visible={modalVisible}
-        transparent={true}
-        animationType="fade"
-        onRequestClose={() => setModalVisible(false)}
-      >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalBox}>
-            <FlatList
-              style={styles.list}
-              data={comentarios}
-              renderItem={({ item }) => (<View>
-                <Text style={styles.texto}>Equipamento: {item.perfil == 2 ? 'ADMIN' : 'COMUM'}</Text>
-                <Text style={styles.descricao}>Descricao: {item.comentario}</Text>
-              </View>)}
-            />
-            <TextInput
-              placeholder="Escreva um comentário"
-              style={styles.input}
-              value={comentario}
-              onChangeText={setComentario}
-            />
-            <Button color="#35797d" title="Enviar comentario" onPress={() => enviarComentario()} />
-            <Pressable style={styles.modalClose} onPress={() => { setModalVisible(false) }}>
-              <Text style={{ color: '#35797d', fontWeight: 'bold' }}>Fechar</Text>
-            </Pressable>
-          </View>
-        </View>
-      </Modal>
-      <Modal
+        comentarios={comentarios}
+        comentarioValue={comentario}
+        onChangeComentario={setComentario}
+        onSend={enviarComentario}
+        onClose={() => setModalVisible(false)}
+      />
+      <ConfirmModal
         visible={modalExcluirVisible}
-        transparent={true}
-        animationType="fade"
-        onRequestClose={() => setModalExcluirVisible(false)}
-      >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalBox}>
-            <Text style={styles.modalText}>Atenção! Tem certeza que deseja excluir o equipamento? Essa ação não poderá ser desfeita.</Text>
-            <View style={styles.botoes}>
-              <Button color="#35797d" title="Cancelar" onPress={() => { setModalExcluirVisible(false) }} />
-              <Button color="#ff0000" title="Excluir" onPress={() => { setModalExcluirVisible(false); excluir() }} />
-            </View>
-          </View>
-        </View>
-      </Modal>
+        message={'Atenção! Tem certeza que deseja excluir o equipamento? Essa ação não poderá ser desfeita.'}
+        onCancel={() => setModalExcluirVisible(false)}
+        onConfirm={() => { setModalExcluirVisible(false); excluir(); }}
+        confirmText={'Excluir'}
+        cancelText={'Cancelar'}
+      />
     </View>
   );
 }

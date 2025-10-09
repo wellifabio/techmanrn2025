@@ -1,7 +1,8 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { Button, FlatList, Image, Modal, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Button, FlatList, Image, StyleSheet, Text, View } from "react-native";
+import CommentsModal from '../components/CommentsModal';
 
 const styles = StyleSheet.create({
   conteiner: {
@@ -162,35 +163,14 @@ export default function Index() {
           </View>
         </View>)}
       />
-      <Modal
+      <CommentsModal
         visible={modalVisible}
-        transparent={true}
-        animationType="fade"
-        onRequestClose={() => setModalVisible(false)}
-      >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalBox}>
-            <FlatList
-              style={styles.list}
-              data={comentarios}
-              renderItem={({ item }) => (<View>
-                <Text style={styles.texto}>Equipamento: {item.perfil == 2 ? 'ADMIN' : 'COMUM'}</Text>
-                <Text style={styles.descricao}>Descricao: {item.comentario}</Text>
-              </View>)}
-            />
-            <TextInput
-              placeholder="Escreva um comentário"
-              style={styles.input}
-              value={comentario}
-              onChangeText={setComentario}
-            />
-            <Button color="#35797d" title="Enviar comentario" onPress={() => enviarComentario()} />
-            <Pressable style={styles.modalClose} onPress={() => { setModalVisible(false) }}>
-              <Text style={{ color: '#35797d', fontWeight: 'bold' }}>Fechar</Text>
-            </Pressable>
-          </View>
-        </View>
-      </Modal>
+        comentarios={comentarios}
+        comentarioValue={comentario}
+        onChangeComentario={setComentario}
+        onSend={enviarComentario}
+        onClose={() => setModalVisible(false)}
+      />
     </View>
   );
 }

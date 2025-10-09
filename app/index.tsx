@@ -1,7 +1,8 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { Button, Image, Modal, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Button, Image, StyleSheet, TextInput, View } from "react-native";
+import MessageModal from './components/MessageModal';
 
 const styles = StyleSheet.create({
   conteiner: {
@@ -145,21 +146,11 @@ export default function Index() {
           <Button color="#35797d" title=" ↵ " onPress={() => login()} disabled={senha.length < 6} />
         </View>
       </View>
-      <Modal
+      <MessageModal
         visible={modalVisible}
-        transparent={true}
-        animationType="fade"
-        onRequestClose={() => setModalVisible(false)}
-      >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalBox}>
-            <Text style={styles.modalText}>{modalMessage}</Text>
-            <Pressable style={styles.modalClose} onPress={() => { setModalVisible(false); setSenha(""); setAsteriscos("") }}>
-              <Text style={{ color: '#35797d', fontWeight: 'bold' }}>Fechar</Text>
-            </Pressable>
-          </View>
-        </View>
-      </Modal>
+        message={modalMessage}
+        onClose={() => setModalVisible(false)}
+      />
     </View>
   );
 }

@@ -39,3 +39,5 @@ npm run web
 ## Dados de acesso
 - PERFIL COMUM com a senha: 111111
 - PERFIL ADMIN com a senha: 212121
+
+## [Baixe o APK](https://expo.dev/artifacts/eas/ei96NvMsS1SYR5HDME6m3W.aab)

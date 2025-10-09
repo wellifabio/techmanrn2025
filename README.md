@@ -23,11 +23,18 @@ npm run web
 ```
 ## Funcionalidades
 - Login de usuário
-- Cadastro de equipamentos
-- Registro de comentários
-- Histórico de comentários
+- Usuário comum
+    - Listar equipamentos
+    - Ver histórico de comentários
+    - Adicionar comentário
+- Usuário administrador
+    - Funcionalidades do usuário comum
+    - Registro de novo equipamento
+    - Excluir equipamento
 ## Screenshots
-![Screenshot](./assets/screenshot.png)
+![Screenshot 01](./assets/screenshot01.png)
+![Screenshot 02](./assets/screenshot02.png)
+![Screenshot 03](./assets/screenshot03.png)
 
 ## Dados de acesso
 - PERFIL COMUM com a senha: 111111
